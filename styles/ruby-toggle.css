@@ -1,0 +1,20 @@
+/* ルビ切り替えボタン */
+.q-ruby-toggle-btn {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid #0d6efd;
+  background-color: #0d6efd;
+  color: #fff;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.q-ruby-toggle-btn:hover {
+  background-color: #0b5ed7;
+}
+
+/* ルビ非表示 */
+body.ruby-off rt {
+  visibility: hidden;
+}

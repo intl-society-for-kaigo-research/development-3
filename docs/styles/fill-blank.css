@@ -8,13 +8,17 @@
 }
 
 .q-fill-blank-input {
+  width: 5rem;
+  min-width: 0;
+  max-width: 5rem;
+  box-sizing: border-box;
+
   padding: 0.1rem 0.3rem;
   background: transparent;
   border: none;
   border-bottom: 2px solid #555555;
   border-radius: 0;
   font-size: 0.95rem;
-  min-width: 8rem;
   text-align: center;
   transition: border-color 0.2s ease;
 }
