@@ -1,0 +1,66 @@
+project:
+  type: book
+  output-dir: ../docs
+
+book:
+  title: "医療的ケア Level 3"
+  subtitle: "QOLから考える自立支援"
+  chapters:
+    - index.qmd
+    - chapters/01-system-ethics-level3.qmd
+    - chapters/02-infection-equipment-level3.qmd
+    - chapters/03-sputum-suction-level3.qmd
+    - chapters/04-enteral-nutrition-level3.qmd
+    - chapters/05-risk-emergency-level3.qmd
+    - chapters/06-disease-casestudy-level3.qmd
+    - chapters/07-checklist-exam-level3.qmd
+    - chapters/08-appendix-glossary-level3.qmd
+  page-navigation: true
+  search: true
+  downloads: [pdf]
+  navbar:
+    right:
+      - text: "PDF版"
+        href: 医療的ケア-Level-3.pdf
+        target: _blank
+
+filters:
+  - filters/ruby.lua
+  - filters/fill-blank.lua
+
+format:
+  html:
+    theme:
+      - cosmo
+      - styles/custom.scss
+    toc: true
+    number-sections: true
+    lang: ja
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="styles/fill-blank.css">
+        <script src="js/fill-blank.js"></script>
+  pdf:
+    documentclass: bxjsbook
+    classoption:
+      - ja=standard
+      - lualatex
+      - twoside
+    pdf-engine: lualatex
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    number-sections: true
+    include-in-header:
+      - text: |
+          \usepackage{luatexja-ruby}
+          \usepackage{enumitem}
+          \setlist{itemsep=0.35em}
+          \geometry{
+            top=22mm,
+            bottom=22mm,
+            inner=28mm,
+            outer=26mm
+          }
+          \renewcommand{\familydefault}{\sfdefault}
+          \kanjifamily{\gtdefault}

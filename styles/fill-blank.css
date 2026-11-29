@@ -1,0 +1,60 @@
+.q-fill-blank-box {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0.2rem;
+  vertical-align: baseline;
+}
+
+.q-fill-blank-input {
+  padding: 0.1rem 0.3rem;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid #555555;
+  border-radius: 0;
+  font-size: 0.95rem;
+  min-width: 8rem;
+  text-align: center;
+  transition: border-color 0.2s ease;
+}
+
+.q-fill-blank-input:focus {
+  outline: none;
+  border-bottom-color: #0d6efd;
+  box-shadow: none;
+}
+
+.q-fill-blank-btn {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid #0d6efd;
+  background-color: #0d6efd;
+  color: #fff;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.q-fill-blank-btn:hover {
+  background-color: #0b5ed7;
+}
+
+.q-fill-blank-btn-secondary {
+  background-color: #f8f9fa;
+  color: #333;
+  border-color: #adb5bd;
+}
+
+.q-fill-blank-btn-secondary:hover {
+  background-color: #e9ecef;
+}
+
+.q-fill-blank-feedback {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.q-fill-blank-feedback.is-ok { color: #198754; }
+.q-fill-blank-feedback.is-ng { color: #dc3545; }
+.q-fill-blank-feedback.is-warn { color: #b45309; }
+.q-fill-blank-feedback.is-reveal { color: #0d6efd; }

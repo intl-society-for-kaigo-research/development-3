@@ -1,0 +1,35 @@
+/*-- scss:defaults --*/
+/* HTML版の基本設定 */
+$body-line-height: 1.85;
+
+body {
+  line-height: $body-line-height;
+}
+
+p, li {
+  line-height: $body-line-height;
+}
+
+h1, h2, h3 {
+  font-weight: 650;
+}
+
+/* Pandoc Luaフィルターが出力するルビ */
+ruby {
+  ruby-position: over;
+  ruby-align: center;
+}
+
+ruby rt {
+  font-size: 0.5em;
+  color: #555;
+  line-height: 1;
+}
+
+/* 印刷時 */
+@media print {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

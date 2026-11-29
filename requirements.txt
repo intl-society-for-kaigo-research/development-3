@@ -1,0 +1,2 @@
+SudachiPy>=0.6.8
+SudachiDict-core>=20240109
