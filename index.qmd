@@ -9,7 +9,7 @@
 :::
 
 ::: {.content-visible when-format="pdf"}
-ウェブ版 ( http://intl-society-for-kaigo-research.github.io/medical-care-3/ )もあります。ウェブ版では、穴埋めを入力して確認することができます。
+ウェブ版 ( http://intl-society-for-kaigo-research.github.io/development-3/ )もあります。ウェブ版では、穴埋めを入力して確認することができます。
 :::
 
 教員など、本サイトをご活用される方や質問などがある方は、以下の研究会にご参加ください:
