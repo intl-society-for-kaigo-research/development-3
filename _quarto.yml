@@ -3,16 +3,15 @@ project:
   output-dir: ../docs
 
 book:
-  title: "医療的ケア Level 3"
+  title: "発達と老化 Level 3"
   subtitle: "QOLから考える自立支援"
   chapters:
     - index.qmd
-    - chapters/01-system-ethics-level3.qmd
-    - chapters/02-infection-equipment-level3.qmd
-    - chapters/03-sputum-suction-level3.qmd
-    - chapters/04-enteral-nutrition-level3.qmd
-    - chapters/05-risk-emergency-level3.qmd
-    - chapters/06-disease-casestudy-level3.qmd
+    - chapters/01-developmental-stages-level3.qmd
+    - chapters/02-aging-mechanism-level3.qmd
+    - chapters/03-mental-psychology-level3.qmd
+    - chapters/04-elderly-diseases-level3.qmd
+    - chapters/06-end-of-life-level3.qmd
     - chapters/07-checklist-exam-level3.qmd
     - chapters/08-appendix-glossary-level3.qmd
   page-navigation: true
@@ -21,7 +20,7 @@ book:
   navbar:
     right:
       - text: "PDF版"
-        href: 医療的ケア-Level-3.pdf
+        href: 発達と老化-Level-3.pdf
         target: _blank
 
 filters:
