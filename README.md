@@ -32,6 +32,13 @@ python scripts/build.py all
 変換済み原稿は `_build_src/` に作られます。元の `.qmd` は変更しません。
 出力先はプロジェクト設定により、プロジェクトルートの `docs/` です。
 
+
+Windows で RStudio に付随する　Quarto を使用したい場合:
+
+```bash
+export PATH="$PATH:/c/Program Files/RStudio/resources/app/bin/quarto/bin"
+```
+
 ## ルビ処理について
 
 自動処理はSudachi辞書の読みを使います。辞書の読みが正しいとは限らないため、

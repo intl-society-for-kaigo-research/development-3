@@ -12,6 +12,7 @@ book:
     - chapters/03-mental-psychology-level3.qmd
     - chapters/04-elderly-diseases-level3.qmd
     - chapters/06-end-of-life-level3.qmd
+    - chapters/81-developmental-disorder-level3.qmd
     - chapters/07-checklist-exam-level3.qmd
     - chapters/08-appendix-glossary-level3.qmd
   page-navigation: true
