@@ -70,14 +70,19 @@ def ruby_token(token_text: str, reading: str) -> str:
     return f'[{token_text}]{{.ruby data-reading="{escaped_reading}"}}'
 
 
-TRAILING_KANA_RE = re.compile(r"[\u3040-\u309F\u30A0-\u30FFー]+$")
+KANA_CHAR_CLASS = r"\u3040-\u309F\u30A0-\u30FFー"
+LEADING_KANA_RE = re.compile(rf"^[{KANA_CHAR_CLASS}]+")
+TRAILING_KANA_RE = re.compile(rf"[{KANA_CHAR_CLASS}]+$")
 
 
 def split_kanji_and_tail(surface: str, reading: str) -> tuple[str, str, str]:
     """
-    表面形から末尾の連続する仮名・長音を取り除き、ルビ対象・ルビ・末尾を返す。
+    表面形から先頭・末尾の連続する仮名・長音を取り除き、
+    ルビ対象・ルビ・末尾を返す。
     例: ("介護サービス", "かいごさーびす") -> ("介護", "かいご", "サービス")
         ("食べる", "たべる") -> ("食", "た", "べる")
+        ("ふり返り", "ふりかえり") -> ("返", "かえ", "り")
+        ("付け出し", "つけだし") -> ("付・出" / "付けだ" 側の先頭仮名除外)
     """
     m = TRAILING_KANA_RE.search(surface)
     if not m:
@@ -86,25 +91,37 @@ def split_kanji_and_tail(surface: str, reading: str) -> tuple[str, str, str]:
     tail = m.group(0)
     head = surface[: m.start()]
 
-    # 全体が仮名だけ、または先頭に漢字がない場合は元のまま
-    if not head or not KANJI_RE.search(head):
+    # 先頭の仮名（例: 「ふり返り」の「ふり」、「付け出し」の「つ」）を除外
+    lead_match = LEADING_KANA_RE.match(head)
+    lead = lead_match.group(0) if lead_match else ""
+    target = head[len(lead) :] if lead else head
+
+    # ルビ対象に漢字が含まれない場合は元のまま返す
+    if not target or not KANJI_RE.search(target):
         return surface, reading, ""
 
-    # 読みの末尾が tail と一致しているならその分を削る
-    hira_tail = to_hiragana(tail)
     ruby_text = reading
-    if reading.endswith(tail):
-        ruby_text = reading[: -len(tail)]
-    elif reading.endswith(hira_tail):
-        ruby_text = reading[: -len(hira_tail)]
-    elif len(reading) > len(tail):
-        # 長音や表記ゆれで完全一致しない場合でも、末尾の仮名長さを目安に削る
-        ruby_text = reading[: -len(tail)]
+    hira_lead = to_hiragana(lead) if lead else ""
+    if lead:
+        if ruby_text.startswith(lead):
+            ruby_text = ruby_text[len(lead) :]
+        elif hira_lead and ruby_text.startswith(hira_lead):
+            ruby_text = ruby_text[len(hira_lead) :]
+        elif len(ruby_text) > len(lead):
+            ruby_text = ruby_text[len(lead) :]
+
+    hira_tail = to_hiragana(tail)
+    if ruby_text.endswith(tail):
+        ruby_text = ruby_text[: -len(tail)]
+    elif ruby_text.endswith(hira_tail):
+        ruby_text = ruby_text[: -len(hira_tail)]
+    elif len(ruby_text) > len(tail):
+        ruby_text = ruby_text[: -len(tail)]
 
     if not ruby_text:
         return surface, reading, ""
 
-    return head, ruby_text, tail
+    return target, ruby_text, tail
 
 
 def annotate_segment(text: str, tokenizer, overrides: dict[str, str]) -> str:
@@ -134,10 +151,9 @@ def annotate_segment(text: str, tokenizer, overrides: dict[str, str]) -> str:
     return "".join(out)
 
 
-FILL_BLANK_RE = re.compile(r"\[\[.*?\]\]")
-
+FILL_BLANK_RE = re.compile(r"【.*?】")
 HEADING_RE = re.compile(r"^\s{0,3}#{1,6}(\s|$)")
-
+FENCED_DIV_RE = re.compile(r"^\s{0,3}:{3,}")
 EXISTING_RUBY_RE = re.compile(r"\[[^\]]+\]\{\.ruby[^}]*\}")
 
 
@@ -146,6 +162,10 @@ def protect_and_annotate_line(
 ) -> str:
     # 見出し行（# 〜 ######）はルビ処理対象外
     if HEADING_RE.match(line):
+        return line
+    
+    # fenced div（::: 〜）はルビ処理対象外
+    if FENCED_DIV_RE.match(line):
         return line
 
     protected: list[str] = []
@@ -160,14 +180,18 @@ def protect_and_annotate_line(
     line = FILL_BLANK_RE.sub(hold, line)
     line = EXISTING_RUBY_RE.sub(hold, line)
 
-    # MarkdownリンクのURL・画像パスは処理しないため、リンク先を一時退避
+    # Markdownリンク・画像リンク全体を一時退避
     link_targets: list[str] = []
 
     def hold_target(match: re.Match) -> str:
         link_targets.append(match.group(0))
         return f"QZTARGET{len(link_targets) - 1}XZ"
 
-    line = re.sub(r"\]\([^)]+\)", lambda m: "]" + hold_target(m), line)
+    line = re.sub(
+        r"!\[[^\]]*\]\([^)]+\)|\[[^\]]+\]\([^)]+\)",
+        hold_target,
+        line
+    )
 
     # Sudachi で自動ルビ付与
     line = annotate_segment(line, tokenizer, overrides)
@@ -235,6 +259,36 @@ def copy_project_files():
         shutil.copy2(path, dest)
 
 
+def fix_html_asset_paths():
+    """HTMLの階層に応じてCSS・JSへの相対パスを調整する。"""
+
+    site_dir = ROOT / "docs"
+
+    if not site_dir.exists():
+        return
+
+    asset_paths = [
+        'href="styles/fill-blank.css"',
+        'href="styles/ruby-toggle.css"',
+        'src="js/fill-blank.js"',
+        'src="js/ruby-toggle.js"',
+    ]
+
+    for html_file in site_dir.rglob("*.html"):
+        # HTMLファイルからdocsルートまでの階層を計算
+        depth = len(html_file.parent.relative_to(site_dir).parts)
+        prefix = "../" * depth
+
+        text = html_file.read_text(encoding="utf-8")
+
+        for path in asset_paths:
+            attribute, value = path.split("=", 1)
+            value = value.strip('"')
+            new_path = f'{attribute}="{prefix}{value}"'
+            text = text.replace(path, new_path)
+
+        html_file.write_text(text, encoding="utf-8")
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("format", choices=["html", "pdf", "all"], nargs="?", default="html")
@@ -255,6 +309,10 @@ def main():
         cmd = ["quarto", "render", "--to", fmt]
         print("実行:", " ".join(cmd))
         subprocess.run(cmd, cwd=BUILD, check=True)
+
+        if fmt == "html":
+            fix_html_asset_paths()
+
 
 
 if __name__ == "__main__":

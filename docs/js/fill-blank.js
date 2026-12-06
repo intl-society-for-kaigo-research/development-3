@@ -55,7 +55,7 @@ window.createFillBlank = function (containerId, options) {
       feedback.textContent = `✓ 正解: ${displayAnswers}`;
       feedback.className = "q-fill-blank-feedback is-ok";
     } else {
-      feedback.textContent = `✕ 不正解: ${displayAnswers}`;
+      feedback.textContent = `✕ おしい: ${displayAnswers}`;
       feedback.className = "q-fill-blank-feedback is-ng";
     }
   };
